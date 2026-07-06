@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Family Meal Logistics</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --board-green:#3F4A3D;
+  --board-green-dark:#333c31;
+  --card-ivory:#F6F1E4;
+  --ink:#2A2A24;
+  --ink-soft:#5b5b50;
+  --yolk-gold:#E8A93A;
+  --broth-rust:#B5502E;
+  --herb-sage:#7C9473;
+  --chain-teal:#4A7C82;
+  --plum:#8B5E6B;
+  --line:#d9d2bd;
+}
+
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:var(--board-green);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(255,255,255,0.05) 1px, transparent 0);
+  background-size:22px 22px;
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  padding:28px 20px 60px;
+}
+
+.app{max-width:1180px;margin:0 auto;}
+
+/* ---- Header ---- */
+.masthead{margin-bottom:26px;}
+.tag-label{
+  display:inline-block;
+  background:var(--yolk-gold);
+  color:var(--ink);
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  font-weight:500;
+  letter-spacing:1.5px;
+  padding:4px 10px;
+  transform:rotate(-1deg);
+  box-shadow:2px 2px 0 rgba(0,0,0,0.2);
+}
+h1{
+  font-family:'Arvo',serif;
+  color:var(--card-ivory);
+  font-size:36px;
+  margin:12px 0 6px;
+}
+.subhead{color:#cfd6c9;font-size:15px;margin:0;max-width:520px;line-height:1.5;}
+.storage-note{
+  color:#a9b2a3;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  margin:10px 0 0;
+}
+.reset-link{
+  background:none;
+  border:1px solid #a9b2a3;
+  color:#dfe4da;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  padding:2px 8px;
+  border-radius:20px;
+  cursor:pointer;
+  margin-left:4px;
+}
+.reset-link:hover{border-color:var(--yolk-gold);color:var(--yolk-gold);}
+
+/* ---- People rail ---- */
+.people-rail{
+  display:flex;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:28px;
+}
+.person-card{
+  background:var(--card-ivory);
+  border-radius:3px;
+  padding:10px 14px;
+  min-width:150px;
+  box-shadow:0 3px 0 rgba(0,0,0,0.18);
+}
+.person-name{font-family:'Arvo',serif;font-size:15px;font-weight:700;}
+.person-stage{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--ink-soft);margin-bottom:6px;}
+.person-tags{display:flex;flex-wrap:wrap;gap:4px;}
+.person-tag{
+  font-size:10px;
+  background:rgba(124,148,115,0.18);
+  color:#3d4a37;
+  border:1px solid var(--herb-sage);
+  padding:2px 6px;
+  border-radius:20px;
+}
+.add-tag-row{display:flex;gap:4px;margin-top:6px;}
+.add-tag-row input{
+  font-size:11px;
+  border:1px solid var(--line);
+  border-radius:3px;
+  padding:3px 5px;
+  width:90px;
+  font-family:'Inter',sans-serif;
+}
+.add-tag-row button{
+  font-size:11px;
+  border:none;
+  background:var(--herb-sage);
+  color:white;
+  border-radius:3px;
+  padding:3px 8px;
+  cursor:pointer;
+}
+
+/* ---- Legend ---- */
+.legend{
+  display:flex;
+  gap:18px;
+  flex-wrap:wrap;
+  margin-bottom:16px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:11px;
+  color:#dfe4da;
+}
+.legend-item{display:flex;align-items:center;gap:6px;}
+.swatch{width:11px;height:11px;border-radius:2px;display:inline-block;}
+
+/* ---- Board ---- */
+.board-wrap{overflow-x:auto;padding-bottom:10px;margin-bottom:30px;}
+.board{
+  display:grid;
+  grid-template-columns:repeat(6, minmax(190px,1fr));
+  gap:14px;
+  min-width:1150px;
+}
+.day-col{display:flex;flex-direction:column;gap:10px;}
+.day-header{
+  font-family:'Arvo',serif;
+  color:var(--card-ivory);
+  font-size:14px;
+  letter-spacing:0.5px;
+  border-bottom:2px dashed rgba(255,255,255,0.25);
+  padding-bottom:6px;
+  margin-bottom:2px;
+}
+.day-header small{
+  display:block;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10px;
+  color:#b9c2b3;
+  font-weight:400;
+  margin-top:2px;
+}
+
+.slot-card{
+  background:var(--card-ivory);
+  border-radius:2px;
+  padding:10px 11px 11px;
+  box-shadow:2px 3px 0 rgba(0,0,0,0.22);
+  border-left:5px solid var(--line);
+  position:relative;
+  transition:transform .12s ease;
+}
+.slot-card.chain-chicken{border-left-color:var(--yolk-gold);}
+.slot-card.chain-taco{border-left-color:var(--herb-sage);}
+.slot-card.chain-salmon{border-left-color:var(--chain-teal);}
+.slot-card.broken{background:#f5e6de;border-left-color:var(--broth-rust);}
+
+.slot-label{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9.5px;
+  text-transform:uppercase;
+  letter-spacing:0.6px;
+  color:var(--ink-soft);
+}
+.slot-title{
+  font-family:'Arvo',serif;
+  font-size:13.5px;
+  font-weight:700;
+  line-height:1.25;
+  margin:3px 0 6px;
+}
+.hook-note{
+  font-size:11px;
+  color:#4f6449;
+  line-height:1.3;
+  margin-bottom:6px;
+}
+.hook-note.alert{color:var(--broth-rust);font-weight:600;}
+.fix-note{
+  font-size:10.5px;
+  color:var(--broth-rust);
+  background:rgba(181,80,46,0.09);
+  border:1px dashed var(--broth-rust);
+  padding:5px 6px;
+  border-radius:3px;
+  margin-bottom:6px;
+  line-height:1.3;
+}
+.scale-note{
+  font-size:10.5px;
+  color:#8a6416;
+  background:rgba(232,169,58,0.15);
+  border:1px dashed var(--yolk-gold);
+  padding:4px 6px;
+  border-radius:3px;
+  margin:2px 0 6px;
+  line-height:1.3;
+}
+.short-toggle{
+  display:block;
+  margin-top:6px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9.5px;
+  background:none;
+  border:1px dashed var(--ink-soft);
+  color:var(--ink-soft);
+  padding:2px 7px;
+  border-radius:20px;
+  cursor:pointer;
+}
+.short-toggle.active{
+  border-color:var(--yolk-gold);
+  color:#8a6416;
+  background:rgba(232,169,58,0.15);
+}
+.status-btn{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:9.5px;
+  letter-spacing:0.4px;
+  border:1px solid var(--ink);
+  background:transparent;
+  color:var(--ink);
+  padding:3px 7px;
+  border-radius:20px;
+  cursor:pointer;
+}
+.status-btn.done{background:var(--herb-sage);border-color:var(--herb-sage);color:white;}
+.status-btn.skipped{background:var(--broth-rust);border-color:var(--broth-rust);color:white;}
+.status-btn.rejected{background:var(--plum);border-color:var(--plum);color:white;}
+.hook-note.rejected{color:var(--plum);font-weight:600;}
+.learned-tag{
+  border-style:dashed !important;
+  font-style:italic;
+  background:rgba(139,94,107,0.12) !important;
+  border-color:var(--plum) !important;
+  color:#5c3a44 !important;
+}
+
+/* ---- Grocery panel ---- */
+.grocery-panel{
+  background:var(--card-ivory);
+  border-radius:3px;
+  padding:22px 24px 26px;
+  box-shadow:3px 4px 0 rgba(0,0,0,0.25);
+  max-width:520px;
+}
+.grocery-panel h2{
+  font-family:'Arvo',serif;
+  font-size:19px;
+  margin:0 0 4px;
+  border-bottom:2px solid var(--ink);
+  display:inline-block;
+  padding-bottom:3px;
+}
+.grocery-note{font-size:11.5px;color:var(--ink-soft);margin:6px 0 14px;line-height:1.4;}
+.grocery-cat{
+  font-family:'IBM Plex Mono',monospace;
+  font-size:10.5px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:var(--herb-sage);
+  margin:14px 0 6px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:3px;
+}
+.grocery-item{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-family:'IBM Plex Mono',monospace;
+  font-size:12.5px;
+  padding:3px 0;
+}
+.grocery-item.checked{color:#a9a498;text-decoration:line-through;}
+.grocery-item input{accent-color:var(--herb-sage);}
+.grocery-qty{color:var(--ink-soft);min-width:60px;display:inline-block;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="masthead">
+    <span class="tag-label">THIS WEEK&rsquo;S KITCHEN PLAN</span>
+    <h1>Family Meal Logistics</h1>
+    <p class="subhead">Cook once, feed four different eaters, all week. Click a status pill to mark a meal done or skipped &mdash; watch what happens downstream.</p>
+    <p class="storage-note">Your plan auto-saves in this browser only &mdash; it won't sync to another device. <button class="reset-link" onclick="resetData()">Reset to starting plan</button></p>
+  </div>
+
+  <div class="people-rail" id="peopleRail"></div>
+
+  <div class="legend">
+    <div class="legend-item"><span class="swatch" style="background:var(--yolk-gold)"></span> Chicken chain</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--herb-sage)"></span> Taco chain</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--chain-teal)"></span> Salmon chain</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--broth-rust)"></span> Broken link &mdash; needs a fix</div>
+    <div class="legend-item"><span class="swatch" style="background:var(--plum)"></span> Rejected by kid &mdash; cooked fine, just wouldn't eat it</div>
+  </div>
+
+  <div class="board-wrap">
+    <div class="board" id="board"></div>
+  </div>
+
+  <div class="grocery-panel">
+    <h2>Grocery List</h2>
+    <p class="grocery-note">Skip Sunday's chicken prep on the board above and watch this list shrink &mdash; and watch Monday/Tuesday's cards flag that they need a new plan.</p>
+    <div id="groceryList"></div>
+  </div>
+
+</div>
+
+<script>
+// ---------- DATA ----------
+const people = [
+  {name:"Mom", stage:"Adult", tags:[]},
+  {name:"Dad", stage:"Adult", tags:[]},
+  {name:"Emma", stage:"4 years old", tags:["Picky eater","No sauces","Plain proteins only"]},
+  {name:"Leo", stage:"1 year old", tags:["Soft textures","Low sodium"]},
+];
+
+const CAT_ORDER = ["Protein","Produce","Dairy","Pantry"];
+
+const slots = [
+  // SUN — prep day
+  {id:"s1", day:"SUN", dayFull:"Prep Day", label:"Prep", title:"Roast Chicken", chain:"chicken", sources:[],
+   new:[{n:"Whole chicken (4 lb)",q:1,u:"",cat:"Protein"},{n:"Garlic",q:4,u:"cloves",cat:"Produce"},{n:"Lemon",q:1,u:"",cat:"Produce"},{n:"Olive oil",q:2,u:"tbsp",cat:"Pantry"}],
+   fix:"Pick up a rotisserie chicken instead — every downstream meal this week still works."},
+  {id:"s2", day:"SUN", dayFull:"Prep Day", label:"Prep", title:"Big-Batch Rice", chain:"chicken", sources:[],
+   new:[{n:"White rice",q:3,u:"cups",cat:"Pantry"}],
+   fix:"Grab a couple pouches of instant rice as a stand-in."},
+  {id:"s3", day:"SUN", dayFull:"Prep Day", label:"Prep", title:"Roasted Veggies", chain:"chicken", sources:[],
+   new:[{n:"Carrots",q:4,u:"",cat:"Produce"},{n:"Broccoli",q:2,u:"heads",cat:"Produce"}],
+   fix:"Use a bag of frozen roasted veg — no prep needed."},
+
+  // MON
+  {id:"s4", day:"MON", dayFull:"Monday", label:"Dinner", title:"Chicken Stir-Fry (Adults)", chain:"chicken", sources:["s1","s2"],
+   new:[{n:"Soy sauce",q:3,u:"tbsp",cat:"Pantry"},{n:"Fresh ginger",q:1,u:"tbsp",cat:"Produce"},{n:"Mixed stir-fry veg",q:2,u:"cups",cat:"Produce"}]},
+  {id:"s5", day:"MON", dayFull:"Monday", label:"Emma's Lunch", title:"Plain Chicken & Rice", chain:"chicken", sources:["s1","s2"], new:[]},
+  {id:"s6", day:"MON", dayFull:"Monday", label:"Leo's Meal", title:"Soft Chicken & Rice Purée", chain:"chicken", sources:["s1","s2"], new:[]},
+
+  // TUE
+  {id:"s7", day:"TUE", dayFull:"Tuesday", label:"Dinner", title:"Chicken Noodle Soup", chain:"chicken", sources:["s1"],
+   new:[{n:"Celery",q:2,u:"stalks",cat:"Produce"},{n:"Egg noodles",q:2,u:"cups",cat:"Pantry"},{n:"Carrots",q:2,u:"",cat:"Produce"}]},
+  {id:"s8", day:"TUE", dayFull:"Tuesday", label:"Emma's Lunch", title:"Turkey & Cheese Roll-Ups", chain:null, sources:[],
+   new:[{n:"Sliced turkey",q:8,u:"oz",cat:"Protein"},{n:"Sliced cheese",q:8,u:"slices",cat:"Dairy"}]},
+  {id:"s9", day:"TUE", dayFull:"Tuesday", label:"Leo's Meal", title:"Soft Chicken & Rice Purée", chain:"chicken", sources:["s1","s2"], new:[]},
+
+  // WED
+  {id:"s10", day:"WED", dayFull:"Wednesday", label:"Dinner", title:"Taco Night (Adults)", chain:"taco", sources:[],
+   new:[{n:"Ground beef",q:1.5,u:"lb",cat:"Protein"},{n:"Taco seasoning",q:1,u:"packet",cat:"Pantry"},{n:"Corn tortillas",q:12,u:"",cat:"Pantry"},{n:"Shredded cheese",q:1,u:"cup",cat:"Dairy"},{n:"Lettuce",q:1,u:"head",cat:"Produce"}],
+   fix:"Swap in a quick frozen meal tonight — a store-bought rotisserie + tortillas can cover Thursday's chain instead."},
+  {id:"s11", day:"WED", dayFull:"Wednesday", label:"Emma's Lunch", title:"Bagel & Cream Cheese", chain:null, sources:[],
+   new:[{n:"Bagels",q:2,u:"",cat:"Pantry"},{n:"Cream cheese",q:4,u:"oz",cat:"Dairy"}]},
+  {id:"s12", day:"WED", dayFull:"Wednesday", label:"Leo's Meal", title:"Soft Noodle Soup (leftover)", chain:"chicken", sources:["s7"], new:[]},
+
+  // THU
+  {id:"s13", day:"THU", dayFull:"Thursday", label:"Dinner", title:"Taco Salad (Adults)", chain:"taco", sources:["s10"], new:[]},
+  {id:"s14", day:"THU", dayFull:"Thursday", label:"Emma's Lunch", title:"Cheese Quesadilla", chain:"taco", sources:["s10"], new:[]},
+  {id:"s15", day:"THU", dayFull:"Thursday", label:"Leo's Meal", title:"Soft Beans & Rice", chain:"taco", sources:["s10"], new:[]},
+
+  // FRI
+  {id:"s16", day:"FRI", dayFull:"Friday", label:"Dinner", title:"Baked Salmon (Adults)", chain:"salmon", sources:[],
+   new:[{n:"Salmon fillets",q:1.5,u:"lb",cat:"Protein"},{n:"Lemon",q:1,u:"",cat:"Produce"},{n:"Asparagus",q:1,u:"bunch",cat:"Produce"}],
+   fix:"Swap Leo's Friday meal to mashed avocado and soft steamed veg instead."},
+  {id:"s17", day:"FRI", dayFull:"Friday", label:"Emma's Lunch", title:"PB&J Sandwich", chain:null, sources:[],
+   new:[{n:"Bread",q:1,u:"loaf",cat:"Pantry"},{n:"Peanut butter",q:1,u:"jar",cat:"Pantry"},{n:"Jelly",q:1,u:"jar",cat:"Pantry"}]},
+  {id:"s18", day:"FRI", dayFull:"Friday", label:"Leo's Meal", title:"Soft Salmon & Veggie Mash", chain:"salmon", sources:["s16"], new:[]},
+];
+
+const state = {
+  status: Object.fromEntries(slots.map(s=>[s.id,"planned"])), // planned | done | rejected | skipped
+  bought: {},
+  short: {}, // consumerSlotId -> bool ("this meal ran short of its leftovers")
+};
+const byId = Object.fromEntries(slots.map(s=>[s.id,s]));
+
+// ---------- PERSISTENCE (localStorage — per browser/device, no sync) ----------
+const STORAGE_KEY = "familyMealPlanner_v1";
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      people: people.map(p=>({name:p.name, tags:p.tags})),
+      status: state.status,
+      bought: state.bought,
+      short: state.short,
+    }));
+  }catch(e){ console.error("Could not save plan:", e); }
+}
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const data = JSON.parse(raw);
+    if(data.people){
+      data.people.forEach(saved=>{
+        const p = people.find(p=>p.name===saved.name);
+        if(p) p.tags = saved.tags;
+      });
+    }
+    if(data.status) Object.assign(state.status, data.status);
+    if(data.bought) Object.assign(state.bought, data.bought);
+    if(data.short) Object.assign(state.short, data.short);
+  }catch(e){ console.error("Could not load saved plan:", e); }
+}
+function resetData(){
+  if(!confirm("Reset this week's plan back to the starting point? This clears everything saved in this browser.")) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+function toggleShort(consumerId){
+  state.short[consumerId] = !state.short[consumerId];
+  renderBoard();
+  saveData();
+}
+function sourceRanShort(sourceId){
+  return slots.some(s => s.sources.includes(sourceId) && state.short[s.id]);
+}
+function suggestedScale(sourceSlot){
+  const ing = sourceSlot.new.find(i=>i.cat==="Protein") || sourceSlot.new[0];
+  if(!ing) return null;
+  const newQty = Math.round(ing.q*1.25*10)/10;
+  return `${ing.n}: ${ing.q}${ing.u?" "+ing.u:""} &rarr; ${newQty}${ing.u?" "+ing.u:""}`;
+}
+
+// ---------- RENDER: PEOPLE ----------
+function renderPeople(){
+  const el = document.getElementById("peopleRail");
+  el.innerHTML = people.map((p,i)=>`
+    <div class="person-card">
+      <div class="person-name">${p.name}</div>
+      <div class="person-stage">${p.stage}</div>
+      <div class="person-tags" id="tags-${i}">
+        ${p.tags.map(t=>`<span class="person-tag${t.startsWith("Won't eat:")?" learned-tag":""}">${t}</span>`).join("")}
+      </div>
+      ${p.name==="Emma" ? `
+      <div class="add-tag-row">
+        <input type="text" id="newTagInput" placeholder="add dislike...">
+        <button onclick="addTag(${i})">+</button>
+      </div>` : ""}
+    </div>
+  `).join("");
+}
+function addTag(i){
+  const input = document.getElementById("newTagInput");
+  const val = input.value.trim();
+  if(!val) return;
+  people[i].tags.push(val);
+  input.value = "";
+  renderPeople();
+  saveData();
+}
+
+// ---------- RENDER: BOARD ----------
+function isBroken(slot){
+  return slot.sources.some(sid => state.status[sid] === "skipped");
+}
+function personForSlot(s){
+  if(s.label === "Emma's Lunch") return "Emma";
+  if(s.label === "Leo's Meal") return "Leo";
+  return null;
+}
+function learnedTag(slot){ return "Won't eat: " + slot.title; }
+function setLearnedTag(personName, slot, on){
+  const p = people.find(p=>p.name===personName);
+  if(!p) return;
+  const tag = learnedTag(slot);
+  const has = p.tags.includes(tag);
+  if(on && !has) p.tags.push(tag);
+  if(!on && has) p.tags = p.tags.filter(t=>t!==tag);
+}
+function cycleStatus(id){
+  const s = byId[id];
+  const person = personForSlot(s);
+  // kid-facing meals get a distinct "rejected by kid" status, separate from "didn't cook it"
+  const order = person ? ["planned","done","rejected","skipped"] : ["planned","done","skipped"];
+  const cur = state.status[id];
+  const next = order[(order.indexOf(cur)+1) % order.length];
+  state.status[id] = next;
+  if(person) setLearnedTag(person, s, next === "rejected");
+  renderBoard();
+  renderGrocery();
+  renderPeople();
+  saveData();
+}
+function renderBoard(){
+  const days = ["SUN","MON","TUE","WED","THU","FRI"];
+  const board = document.getElementById("board");
+  board.innerHTML = days.map(d=>{
+    const daySlots = slots.filter(s=>s.day===d);
+    return `
+    <div class="day-col">
+      <div class="day-header">${d}<small>${daySlots[0].dayFull}</small></div>
+      ${daySlots.map(s=>renderCard(s)).join("")}
+    </div>`;
+  }).join("");
+}
+function renderCard(s){
+  const broken = isBroken(s);
+  const st = state.status[s.id];
+  const chainClass = s.chain ? `chain-${s.chain}` : "";
+  let hook = "";
+  if(s.sources.length){
+    if(broken){
+      const brokenSrc = s.sources.find(sid=>state.status[sid]==="skipped");
+      const src = byId[brokenSrc];
+      hook = `<div class="hook-note alert">&#9888; Source skipped &mdash; ${src.dayFull}'s ${src.title} never happened</div>`;
+    } else {
+      const srcNames = s.sources.map(sid=>`${byId[sid].dayFull} ${byId[sid].title}`).join(" + ");
+      hook = `<div class="hook-note">&#8618; leftover from ${srcNames}</div>`;
+    }
+  }
+  let fixNote = "";
+  if(broken){
+    const brokenSrc = s.sources.find(sid=>state.status[sid]==="skipped");
+    const src = byId[brokenSrc];
+    fixNote = `<div class="fix-note">${src.fix || "This meal relied on leftovers that won't exist — swap in a backup or grab something ready-made."}</div>`;
+  }
+  let rejectedNote = "";
+  if(st === "rejected"){
+    const person = personForSlot(s);
+    rejectedNote = `<div class="hook-note rejected">&#128533; ${person} wouldn't eat this &mdash; noted for next time</div>`;
+  }
+  let scaleNote = "";
+  if(sourceRanShort(s.id) && s.new.length){
+    const suggestion = suggestedScale(s);
+    scaleNote = `<div class="scale-note">&#8593; Ran short last time &mdash; try ${suggestion} next time</div>`;
+  }
+  let shortToggle = "";
+  if(s.sources.length){
+    const active = !!state.short[s.id];
+    shortToggle = `<button class="short-toggle ${active?"active":""}" onclick="toggleShort('${s.id}')">${active ? "&#10003; Noted &mdash; will scale up" : "Ran short?"}</button>`;
+  }
+  return `
+    <div class="slot-card ${chainClass} ${broken?"broken":""}">
+      <div class="slot-label">${s.label}</div>
+      <div class="slot-title">${s.title}</div>
+      ${scaleNote}
+      ${hook}
+      ${rejectedNote}
+      ${fixNote}
+      <button class="status-btn ${st}" onclick="cycleStatus('${s.id}')">${st.toUpperCase()}</button>
+      ${shortToggle}
+    </div>
+  `;
+}
+
+// ---------- RENDER: GROCERY ----------
+function renderGrocery(){
+  const totals = {}; // key: name|unit -> {qty, cat, name, unit}
+  slots.forEach(s=>{
+    if(state.status[s.id] === "skipped") return;
+    s.new.forEach(ing=>{
+      const key = ing.n + "|" + ing.u;
+      if(!totals[key]) totals[key] = {name:ing.n, unit:ing.u, cat:ing.cat, qty:0};
+      totals[key].qty += ing.q;
+    });
+  });
+  const el = document.getElementById("groceryList");
+  let html = "";
+  CAT_ORDER.forEach(cat=>{
+    const items = Object.values(totals).filter(i=>i.cat===cat);
+    if(!items.length) return;
+    html += `<div class="grocery-cat">${cat}</div>`;
+    items.forEach(i=>{
+      const key = i.name+"|"+i.unit;
+      const checked = state.bought[key] ? "checked" : "";
+      const qtyDisp = (Number.isInteger(i.qty) ? i.qty : i.qty.toFixed(1)) + (i.unit ? " "+i.unit : "");
+      html += `
+        <div class="grocery-item ${checked}">
+          <input type="checkbox" ${checked?"checked":""} onchange="toggleBought('${key}')">
+          <span class="grocery-qty">${qtyDisp}</span> ${i.name}
+        </div>`;
+    });
+  });
+  el.innerHTML = html || `<p style="font-size:12px;color:var(--ink-soft)">Everything's skipped — nothing to buy.</p>`;
+}
+function toggleBought(key){
+  state.bought[key] = !state.bought[key];
+  renderGrocery();
+  saveData();
+}
+
+loadData();
+renderPeople();
+renderBoard();
+renderGrocery();
+</script>
+</body>
+</html>
